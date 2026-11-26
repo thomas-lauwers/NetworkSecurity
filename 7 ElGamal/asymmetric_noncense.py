@@ -1,7 +1,7 @@
 import binascii
-
-def modinv(a, m):
-    return pow(a, -1, m)
+from utils.elgamal_utils import elgamal_decrypt, elgamal_recover_shared_secret
+from utils.encoding_utils import long_to_bytes, bytes_to_long
+from utils.math_utils import modinv
 
 def solve():
     p = 9225490125574615879730976858978883339687070873947320688584654974419813809012895853303730427204473740303819641837307102411215367044323099559109895480428321
@@ -18,20 +18,18 @@ def solve():
         1826632435538462363641561028250444205170081577123372077737105705251042960292425294282802410949124336793435578928068281265015662881671634602480595515710611
     ]
 
-    m_known = int.from_bytes(known_plaintext.encode(), 'big')
+    m_known = bytes_to_long(known_plaintext.encode())
     
     c1_known, c2_known = cipher_known
     c1_flag, c2_flag = cipher_flag
     
-    # c2 = m * y^k mod p
-    # y^k = c2 * m^-1 mod p
-    y_k = (c2_known * modinv(m_known, p)) % p
+    # Recover shared secret using framework
+    y_k = elgamal_recover_shared_secret(c2_known, m_known, p)
     
-    # Verify y_k using c2_flag (it should be the same y_k because c1 is same)
     # m_flag = c2_flag * y_k^-1 mod p
     m_flag = (c2_flag * modinv(y_k, p)) % p
     
-    flag_bytes = m_flag.to_bytes((m_flag.bit_length() + 7) // 8, 'big')
+    flag_bytes = long_to_bytes(m_flag)
     try:
         flag = flag_bytes.decode()
         print(f"Flag: {flag}")

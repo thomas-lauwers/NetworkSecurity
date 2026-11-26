@@ -1,51 +1,6 @@
 import json
-import math
-import random
 import os
-
-def gcd(a, b):
-    while b:
-        a, b = b, a % b
-    return a
-
-def pollard_rho(n):
-    if n % 2 == 0:
-        return 2
-    if n % 3 == 0:
-        return 3
-    
-    x = random.randint(2, n - 1)
-    y = x
-    c = random.randint(1, n - 1)
-    g = 1
-    
-    def f(x, c, n):
-        return (x * x + c) % n
-    
-    while g == 1:
-        x = f(x, c, n)
-        y = f(f(y, c, n), c, n)
-        g = gcd(abs(x - y), n)
-        
-        if g == n:
-            # Failure, try again with different parameters
-            return pollard_rho(n)
-            
-    return g
-
-def extended_gcd(a, b):
-    if a == 0:
-        return b, 0, 1
-    else:
-        g, y, x = extended_gcd(b % a, a)
-        return g, x - (b // a) * y, y
-
-def modinv(a, m):
-    g, x, y = extended_gcd(a, m)
-    if g != 1:
-        raise Exception('modular inverse does not exist')
-    else:
-        return x % m
+from utils.math_utils import pollard_rho, modinv
 
 def solve():
     script_dir = os.path.dirname(os.path.abspath(__file__))

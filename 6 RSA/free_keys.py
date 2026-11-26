@@ -1,34 +1,5 @@
-import binascii
-
-def extended_gcd(a, b):
-    if a == 0:
-        return b, 0, 1
-    else:
-        g, y, x = extended_gcd(b % a, a)
-        return g, x - (b // a) * y, y
-
-def modinv(a, m):
-    g, x, y = extended_gcd(a, m)
-    if g != 1:
-        raise Exception('modular inverse does not exist')
-    else:
-        return x % m
-
-def common_modulus_attack(c1, c2, e1, e2, n):
-    g, a, b = extended_gcd(e1, e2)
-    
-    if g != 1:
-        raise Exception("GCD of exponents must be 1")
-    
-    if a < 0:
-        c1 = modinv(c1, n)
-        a = -a
-    if b < 0:
-        c2 = modinv(c2, n)
-        b = -b
-        
-    m = (pow(c1, a, n) * pow(c2, b, n)) % n
-    return m
+from utils.encoding_utils import long_to_bytes
+from utils.rsa_utils import common_modulus_attack
 
 def solve():
     n = 101164278883894774922139025949873680374606904119729767050737265109641929032719363887695290815092456963890739165789420209876536114234127203761331452413133387081667132258226024217329926043878039897012679815131639007461969477778116864059518749652783062461980802294924999951612333367172462758617901123947384896971
@@ -38,18 +9,7 @@ def solve():
     c2 = 11073236866292826320805216184528522753263522996093252980313973972481140298182846279685480860320704903667121113408347279369145467128812743808548019225642637166839928091269789199224374720972739089362915046292148992674977406639433576303663266098704394099015279895323670377280353849068004057135863009644592077413
     
     m = common_modulus_attack(c1, c2, e1, e2, n)
-    
-    # Convert m to hex, then to bytes
-    m_hex = hex(m)[2:]
-    if len(m_hex) % 2 != 0:
-        m_hex = '0' + m_hex
-    
-    try:
-        flag = binascii.unhexlify(m_hex).decode('utf-8')
-        print(flag)
-    except Exception as e_err:
-        print(f"Error decoding: {e_err}")
-        print(binascii.unhexlify(m_hex))
+    print(long_to_bytes(m).decode())
 
 if __name__ == "__main__":
     solve()

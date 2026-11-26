@@ -1,11 +1,10 @@
 import hashlib
 import binascii
+from utils.dsa_utils import dsa_recover_k_from_reused_nonce, dsa_recover_x
+from utils.math_utils import modinv
 
 def sha256_int(m):
     return int(hashlib.sha256(m.encode()).hexdigest(), 16)
-
-def modinv(a, m):
-    return pow(a, -1, m)
 
 def solve():
     p = 6746884642898045158586100770737756293393842294217621284683764334092675665317142415412395870329547530242099335486421376675198692609457054882379293678037631
@@ -31,17 +30,14 @@ def solve():
     s1 = signatures[0]["s"]
     
     m2 = signatures[1]["message"]
-    r2 = signatures[1]["r"]
     s2 = signatures[1]["s"]
     
     h1 = sha256_int(m1) % q
     h2 = sha256_int(m2) % q
     
-    # k = (H(m1) - H(m2)) * (s1 - s2)^-1 mod q
-    k = ((h1 - h2) * modinv(s1 - s2, q)) % q
-    
-    # x = (s1 * k - H(m1)) * r^-1 mod q
-    x = ((s1 * k - h1) * modinv(r1, q)) % q
+    # Use reusable framework
+    k = dsa_recover_k_from_reused_nonce(h1, h2, s1, s2, q)
+    x = dsa_recover_x(s1, k, h1, r1, q)
     
     # Verify x
     if pow(g, x, p) == y:
