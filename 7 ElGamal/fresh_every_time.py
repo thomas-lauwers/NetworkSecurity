@@ -1,4 +1,5 @@
-import binascii
+from utils.encoding_utils import long_to_bytes
+
 
 def modinv(a, m):
     return pow(a, -1, m)
@@ -22,32 +23,38 @@ def solve():
     
     c1_known, c2_known = cipher_known
     c1_flag, c2_flag = cipher_flag
-    
+
     # Check relationship between nonces
     if c1_flag == (c1_known * g) % p:
         print("[+] Hypothesis confirmed: k_flag = k_known + 1")
+        d = 1
     else:
         print("[-] Hypothesis failed: k_flag != k_known + 1")
-        # Check for other small increments or decrements if needed
-        return
+        print("[*] Searching for other small offset d such that k_flag = k_known + d")
+        d = None
+        SEARCH = 100_000
+        # Check positive and negative offsets (skip 0 — that's just nonce reuse, already ruled out by the first branch)
+        for cand in list(range(2, SEARCH + 1)) + list(range(-1, -SEARCH - 1, -1)):
+            if c1_flag == (c1_known * pow(g, cand, p)) % p:
+                d = cand
+                break
+        if d is None:
+            print(f"[-] No small offset found in ±{SEARCH}")
+            return
+        print(f"[+] Found relationship: k_flag = k_known + ({d})")
 
     # c2_known = m_known * y^k_known mod p
-    # S_known = y^k_known = c2_known * m_known^-1 mod p
+    # s_known  = y^k_known = c2_known * m_known^-1 mod p (s = shared secret)
     s_known = (c2_known * modinv(m_known, p)) % p
-    
-    # S_flag = y^k_flag = y^(k_known + 1) = S_known * y mod p
-    s_flag = (s_known * y) % p
-    
-    # m_flag = c2_flag * S_flag^-1 mod p
+
+    # s_flag = y^k_flag = y^(k_known + d) = s_known * y^d mod p
+    s_flag = (s_known * pow(y, d, p)) % p
+
+    # m_flag = c2_flag * s_flag^-1 mod p
     m_flag = (c2_flag * modinv(s_flag, p)) % p
-    
-    flag_bytes = m_flag.to_bytes((m_flag.bit_length() + 7) // 8, 'big')
-    try:
-        flag = flag_bytes.decode()
-        print(f"Flag: {flag}")
-    except Exception as e_err:
-        print(f"Error decoding: {e_err}")
-        print(f"Decoded bytes: {flag_bytes}")
+
+    flag = long_to_bytes(m_flag).decode()
+    print(flag)
 
 if __name__ == "__main__":
     solve()

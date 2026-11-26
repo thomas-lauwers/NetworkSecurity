@@ -1,7 +1,7 @@
 import hashlib
 import binascii
+from utils.helper import xor
 from utils.dsa_utils import dsa_recover_k_from_reused_nonce, dsa_recover_x
-from utils.math_utils import modinv
 
 def sha256_int(m):
     return int(hashlib.sha256(m.encode()).hexdigest(), 16)
@@ -35,7 +35,6 @@ def solve():
     h1 = sha256_int(m1) % q
     h2 = sha256_int(m2) % q
     
-    # Use reusable framework
     k = dsa_recover_k_from_reused_nonce(h1, h2, s1, s2, q)
     x = dsa_recover_x(s1, k, h1, r1, q)
     
@@ -56,7 +55,7 @@ def solve():
         keystream += hashlib.sha256(f"{x}:{i}".encode()).digest()
         i += 1
         
-    flag = bytes([b ^ k_byte for b, k_byte in zip(enc_flag, keystream)])
+    flag = xor(enc_flag, keystream)
     try:
         print(f"Flag: {flag.decode()}")
     except:

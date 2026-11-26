@@ -1,4 +1,3 @@
-import binascii
 from utils.elgamal_utils import elgamal_decrypt, elgamal_recover_shared_secret
 from utils.encoding_utils import long_to_bytes, bytes_to_long
 from utils.math_utils import modinv
@@ -23,18 +22,12 @@ def solve():
     c1_known, c2_known = cipher_known
     c1_flag, c2_flag = cipher_flag
     
-    # Recover shared secret using framework
     y_k = elgamal_recover_shared_secret(c2_known, m_known, p)
     
-    # m_flag = c2_flag * y_k^-1 mod p
     m_flag = (c2_flag * modinv(y_k, p)) % p
     
-    flag_bytes = long_to_bytes(m_flag)
-    try:
-        flag = flag_bytes.decode()
-        print(f"Flag: {flag}")
-    except:
-        print(f"Decoded bytes: {flag_bytes}")
+    flag = long_to_bytes(m_flag).decode()
+    print(flag)
 
 if __name__ == "__main__":
     solve()
